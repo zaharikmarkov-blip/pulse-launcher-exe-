@@ -3,6 +3,7 @@ from tkinter import messagebox
 import os, sys, json, uuid, threading, subprocess, re, hashlib
 from pathlib import Path
 import minecraft_launcher_lib as ml
+import shutil
 ROOT = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "PulseLauncher"
 ROOT.mkdir(parents=True, exist_ok=True)
 GAME = ROOT / "game"
@@ -63,9 +64,17 @@ class App:
         try:
             self.update("Загрузка файлов Minecraft…")
             ml.install.install_minecraft_version(VERSION,str(GAME))
+            self.update("Установка Fabric и Pulse Visuals…")
+            loader = "0.18.4"
+            ml.fabric.install_fabric(VERSION,str(GAME),loader_version=loader)
+            mods = GAME / "mods"
+            mods.mkdir(exist_ok=True)
+            for name in ("pulse-visuals.jar", "fabric-api.jar"):
+                shutil.copy2(bundle() / "mods" / name, mods / name)
+            profile = f"fabric-loader-{loader}-{VERSION}"
             uid=uuid.UUID(bytes=hashlib.md5(("OfflinePlayer:"+nick).encode("utf-8")).digest(),version=3)
             opts={"username":nick,"uuid":uid.hex,"token":"0","executablePath":java,"gameDirectory":str(GAME),"launcherName":"Pulse","launcherVersion":"1.0"}
-            cmd=ml.command.get_minecraft_command(VERSION,str(GAME),opts)
+            cmd=ml.command.get_minecraft_command(profile,str(GAME),opts)
             subprocess.Popen(cmd,cwd=str(GAME))
             self.update("Игра запущена.")
         except Exception as e: self.update("Ошибка: "+str(e))
