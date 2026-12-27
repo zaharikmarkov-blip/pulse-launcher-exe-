@@ -16,6 +16,9 @@ public class PulseClient implements ClientModInitializer {
  public static boolean speed = false;
  public static boolean clock = false;
  public static boolean zoom = false;
+ public static boolean trails = false;
+ public static boolean jumpCircles = false;
+ private static boolean wasGrounded = true;
  private static int previousFov = 70;
  public void onInitializeClient() {
   net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
@@ -35,6 +38,21 @@ public class PulseClient implements ClientModInitializer {
   var key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pulsevisuals.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
   var zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.pulsevisuals.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
   ClientTickEvents.END_CLIENT_TICK.register(client -> {
+   if(client.player != null && client.level != null && client.screen == null) {
+    var p=client.player;
+    var level=client.level;
+    if(trails && p.getDeltaMovement().horizontalDistanceSqr()>0.0025) {
+     level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,p.getX(),p.getY()+0.1,p.getZ(),0,0.01,0);
+    }
+    boolean grounded=p.onGround();
+    if(jumpCircles && wasGrounded && !grounded && p.getDeltaMovement().y>0.2) {
+     for(int i=0;i<16;i++) {
+      double a=i*Math.PI/8;
+      level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,p.getX()+Math.cos(a)*0.6,p.getY(),p.getZ()+Math.sin(a)*0.6,0,0.01,0);
+     }
+    }
+    wasGrounded=grounded;
+   } else { wasGrounded=true; }
    while (zoomKey.consumeClick()) if(client.screen == null && client.player != null) toggleZoom(client);
    while (key.consumeClick()) if (client.screen == null && client.player != null) client.setScreen(new PulseMenu());
   });
