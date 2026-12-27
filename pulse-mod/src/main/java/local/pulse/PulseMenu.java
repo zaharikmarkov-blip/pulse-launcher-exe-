@@ -20,10 +20,14 @@ public class PulseMenu extends Screen {
      addRenderableWidget(Button.builder(Component.literal("Render distance: "+options.renderDistance().get()), b->{int v=options.renderDistance().get(); options.renderDistance().set(v>=12?4:v+2); options.save(); rebuild();}).bounds(x,y+55,w,20).build());
   } else if(tab==1){
    addRenderableWidget(Button.builder(Component.literal("HUD: "+(options.hideGui?"Hidden":"Visible")), b->{options.hideGui=!options.hideGui; options.save(); rebuild();}).bounds(x,y+30,w,20).build());
+   addRenderableWidget(Button.builder(Component.literal("FPS: "+PulseClient.watermark), b->{PulseClient.watermark=!PulseClient.watermark; rebuild();}).bounds(x,y+55,w/2-2,20).build());
+   addRenderableWidget(Button.builder(Component.literal("XYZ: "+PulseClient.coords), b->{PulseClient.coords=!PulseClient.coords; rebuild();}).bounds(x+w/2,y+55,w/2,20).build());
+   addRenderableWidget(Button.builder(Component.literal("Armor: "+PulseClient.armor), b->{PulseClient.armor=!PulseClient.armor; rebuild();}).bounds(x,y+75,w/2-2,20).build());
+   addRenderableWidget(Button.builder(Component.literal("Effects: "+PulseClient.effects), b->{PulseClient.effects=!PulseClient.effects; rebuild();}).bounds(x+w/2,y+75,w/2,20).build());
   } else {
    addRenderableWidget(Button.builder(Component.literal("Particles: "+options.particles().get().name()), b->{var v=options.particles().get(); var all=v.getClass().getEnumConstants(); options.particles().set(all[(v.ordinal()+1)%all.length]); options.save(); rebuild();}).bounds(x,y+30,w,20).build());
   }
-  addRenderableWidget(Button.builder(Component.literal("Close"), b->onClose()).bounds(x,y+90,w,20).build());
+  addRenderableWidget(Button.builder(Component.literal("Close"), b->onClose()).bounds(x,y+110,w,20).build());
  }
  private void rebuild(){clearWidgets(); init();}
  @Override public void onClose(){if(minecraft!=null) minecraft.setScreen(null);}
