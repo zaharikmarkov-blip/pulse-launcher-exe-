@@ -17,6 +17,7 @@ public class PulseMenu extends Screen {
   var options=Minecraft.getInstance().options;
   if(tab==0){
    addRenderableWidget(Button.builder(Component.literal("Brightness: "+(options.gamma().get()>0.5?"High":"Normal")), b->{options.gamma().set(options.gamma().get()>0.5?0.0:1.0); options.save(); rebuild();}).bounds(x,y+30,w,20).build());
+     addRenderableWidget(Button.builder(Component.literal("Render distance: "+options.renderDistance().get()), b->{int v=options.renderDistance().get(); options.renderDistance().set(v>=12?4:v+2); options.save(); rebuild();}).bounds(x,y+55,w,20).build());
   } else if(tab==1){
    addRenderableWidget(Button.builder(Component.literal("HUD: "+(options.hideGui?"Hidden":"Visible")), b->{options.hideGui=!options.hideGui; options.save(); rebuild();}).bounds(x,y+30,w,20).build());
   } else {
