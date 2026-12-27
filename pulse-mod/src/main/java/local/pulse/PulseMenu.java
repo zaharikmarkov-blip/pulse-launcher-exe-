@@ -2,20 +2,28 @@ package local.pulse;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.Minecraft;
+
 public class PulseMenu extends Screen {
  private int tab = 0;
  private static final String[] tabs = {"Visuals","HUD","Utilities"};
  public PulseMenu() { super(Component.literal("Pulse Visuals")); }
  @Override protected void init() {
-  int w = Math.min(300, width - 16), x = (width-w)/2, y = Math.max(12,(height-180)/2);
+  int w=Math.min(300,width-16), x=(width-w)/2, y=Math.max(12,(height-180)/2);
   for(int i=0;i<tabs.length;i++){
    final int n=i;
-   addRenderableWidget(Button.builder(Component.literal((tab==i?"• ":"")+tabs[i]), b->{tab=n; rebuild();}).bounds(x+i*(w/3),y,w/3-2,20).build());
+   addRenderableWidget(Button.builder(Component.literal((tab==i?"> ":"")+tabs[i]), b->{tab=n; rebuild();}).bounds(x+i*(w/3),y,w/3-2,20).build());
   }
-  addRenderableWidget(Button.builder(Component.literal("Pulse Visuals | "+tabs[tab]), b->{}).bounds(x,y+30,w,20).build()).active=false;
-  addRenderableWidget(Button.builder(Component.literal("Menu prototype — features pending"), b->{}).bounds(x,y+55,w,20).build()).active=false;
+  var options=Minecraft.getInstance().options;
+  if(tab==0){
+   addRenderableWidget(Button.builder(Component.literal("Brightness: "+(options.gamma().get()>0.5?"High":"Normal")), b->{options.gamma().set(options.gamma().get()>0.5?0.0:1.0); options.save(); rebuild();}).bounds(x,y+30,w,20).build());
+  } else if(tab==1){
+   addRenderableWidget(Button.builder(Component.literal("HUD: "+(options.hideGui?"Hidden":"Visible")), b->{options.hideGui=!options.hideGui; options.save(); rebuild();}).bounds(x,y+30,w,20).build());
+  } else {
+   addRenderableWidget(Button.builder(Component.literal("Particles: "+options.particles().get().name()), b->{var v=options.particles().get(); var all=v.getClass().getEnumConstants(); options.particles().set(all[(v.ordinal()+1)%all.length]); options.save(); rebuild();}).bounds(x,y+30,w,20).build());
+  }
   addRenderableWidget(Button.builder(Component.literal("Close"), b->onClose()).bounds(x,y+90,w,20).build());
  }
- private void rebuild(){ clearWidgets(); init(); }
- @Override public void onClose(){ if(minecraft!=null) minecraft.setScreen(null); }
+ private void rebuild(){clearWidgets(); init();}
+ @Override public void onClose(){if(minecraft!=null) minecraft.setScreen(null);}
 }
