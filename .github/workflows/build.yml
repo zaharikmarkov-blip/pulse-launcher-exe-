@@ -16,10 +16,21 @@ jobs:
           distribution: temurin
           java-version: '21'
           java-package: jre
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - run: gradle -p pulse-mod build --no-daemon
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force mods
+          $jar = Get-ChildItem pulse-mod/build/libs/pulse-visuals-*.jar | Where-Object { $_.Name -notmatch 'sources|dev' } | Select-Object -First 1
+          if (!$jar) { throw "Mod jar missing" }
+          Copy-Item $jar.FullName mods/pulse-visuals.jar
+          Invoke-WebRequest -Uri 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.1+1.21.11/fabric-api-0.141.1+1.21.11.jar' -OutFile mods/fabric-api.jar
       - run: python -m pip install minecraft-launcher-lib pyinstaller
       - shell: pwsh
         run: Copy-Item -Recurse "$env:JAVA_HOME" runtime
-      - run: python -m PyInstaller --noconfirm --onefile --windowed --name PulseLauncher --collect-all minecraft_launcher_lib --add-data "runtime;runtime" launcher.py
+      - run: python -m PyInstaller --noconfirm --onefile --windowed --name PulseLauncher --collect-all minecraft_launcher_lib --add-data "runtime;runtime" --add-data "mods;mods" launcher.py
       - uses: actions/upload-artifact@v4
         with:
           name: PulseLauncher-Windows
